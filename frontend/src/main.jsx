@@ -6,8 +6,8 @@ import { dark } from "@clerk/themes";
 import { ThemeProvider, useTheme } from "./theme/ThemeProvider.jsx";
 import { ToastProvider } from "./context/ToastContext.jsx";
 import { AuthBridge } from "./utils/authToken.js";
-import "@fontsource-variable/inter";
-import "@fontsource-variable/newsreader";
+import "@fontsource-variable/geist";
+import "@fontsource-variable/fraunces";
 import "./index.css";
 import App from "./App.jsx";
 

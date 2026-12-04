@@ -5,9 +5,14 @@ import { motion } from "motion/react";
 import sentinelsLogo from "../assets/sentinels_logo.png";
 import ThemeToggle from "../components/ThemeToggle";
 import Sheet from "../components/ui/Sheet";
-import Button from "../components/ui/Button";
 import { useAppAuth } from "../auth/useAppAuth";
-import { DirectionAwareTabs } from "@/registry/cult-ui/direction-aware-tabs";
+import { MorphicNavbar } from "../components/ui/morphic-navbar";
+
+const NAV_ITEMS = {
+  "/": { name: "Home" },
+  "#how-it-works": { name: "How it works" },
+  "/about": { name: "About" },
+};
 
 export default function Navbar() {
   const { isLoaded, isSignedIn, openSignIn } = useAppAuth();
@@ -146,23 +151,24 @@ export default function Navbar() {
     }
   };
 
-  const navTabs = [
-    {
-      id: 0,
-      label: "Home",
-      onClick: handleHomeClick,
-    },
-    {
-      id: 1,
-      label: "How it works",
-      onClick: handleHowItWorksClick,
-    },
-    {
-      id: 2,
-      label: "About",
-      onClick: handleAboutClick,
-    },
-  ];
+  const activeNavPath =
+    location.pathname === "/about"
+      ? "/about"
+      : location.pathname === "/how-it-works" ||
+        location.hash === "#how-it-works" ||
+        (location.pathname === "/" && activeTabId === 1)
+      ? "#how-it-works"
+      : "/";
+
+  const handleNavNavigate = (href) => {
+    if (href === "/") {
+      handleHomeClick();
+    } else if (href === "#how-it-works") {
+      handleHowItWorksClick();
+    } else if (href === "/about") {
+      handleAboutClick();
+    }
+  };
 
   return (
     <header className="sticky top-0 z-40 w-full h-14 sm:h-16 bg-bg/85 backdrop-blur-md border-b border-line pt-[env(safe-area-inset-top,0px)] transition-colors duration-200 relative overflow-hidden">
@@ -198,20 +204,15 @@ export default function Navbar() {
           </Link>
         </div>
 
-        {/* Center Column: Direction-aware Nav Tabs (desktop only) */}
-        <nav
-          className="hidden md:flex items-center justify-self-center"
-          aria-label="Main Navigation"
-        >
-          <DirectionAwareTabs
-            tabs={navTabs}
-            activeId={activeTabId}
-            onTabClick={(id, tab) => tab.onClick?.()}
-            showContent={false}
-            layoutId="navbar-desktop-tabs"
-            className="p-1 bg-surface-2/70 border border-line/70"
+        {/* Center Column: Morphic split navigation (desktop only) */}
+        <div className="hidden md:flex items-center justify-self-center">
+          <MorphicNavbar
+            items={NAV_ITEMS}
+            activePath={activeNavPath}
+            onNavigate={handleNavNavigate}
+            className="px-0 py-0"
           />
-        </nav>
+        </div>
 
         {/* Right Column: */}
         {/* Mobile: [Dark/Light mode button] [Profile icon] [3 line] */}
@@ -316,16 +317,14 @@ export default function Navbar() {
       >
         <nav className="flex flex-col gap-3 pt-2">
           <div className="w-full">
-            <DirectionAwareTabs
-              tabs={navTabs}
-              activeId={activeTabId}
-              onTabClick={(id, tab) => {
+            <MorphicNavbar
+              items={NAV_ITEMS}
+              activePath={activeNavPath}
+              onNavigate={(href) => {
                 setMobileMenuOpen(false);
-                tab.onClick?.();
+                handleNavNavigate(href);
               }}
-              showContent={false}
-              layoutId="navbar-mobile-tabs"
-              className="w-full justify-around bg-surface-2/80 border border-line"
+              className="w-full justify-start px-0 py-0"
             />
           </div>
 
@@ -336,7 +335,7 @@ export default function Navbar() {
                 setMobileMenuOpen(false);
                 openSignIn({ fallbackRedirectUrl: location.pathname || "/" });
               }}
-              className="flex items-center justify-center px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-primary hover:bg-primary-hover shadow-xs transition cursor-pointer"
+              className="flex items-center justify-center px-4 py-2.5 rounded-xl text-sm font-semibold text-primary-fg bg-primary hover:bg-primary-hover shadow-xs transition cursor-pointer"
             >
               <span>Sign In</span>
             </button>

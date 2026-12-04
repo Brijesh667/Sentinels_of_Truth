@@ -6,11 +6,10 @@
       (function () {
         try {
           var mode = localStorage.getItem("sot-theme");
-          var supportDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-          if (mode === "dark" || ((!mode || mode === "system") && supportDark)) {
-            document.documentElement.classList.add("dark");
-          } else {
+          if (mode === "light") {
             document.documentElement.classList.remove("dark");
+          } else {
+            document.documentElement.classList.add("dark");
           }
         } catch (e) {}
       })();
@@ -20,7 +19,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f7f9" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0d14" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000" />
     <meta
       name="description"
       content="Verify factual claims against live web evidence and semantic vector intelligence in seconds."

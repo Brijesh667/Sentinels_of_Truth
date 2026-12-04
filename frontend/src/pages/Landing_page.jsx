@@ -4,7 +4,6 @@ import usePageTitle from "../utils/usePageTitle";
 import { useAppAuth } from "../auth/useAppAuth";
 import QueryForm from "../components/QueryForm";
 import Card from "../components/ui/Card";
-import { Spotlight } from "../components/ui/spotlight";
 import ButtonCrossArrow from "@/registry/ui-layouts/btn-cross-arrow";
 
 const HOW_IT_WORKS_STEPS = [
@@ -94,7 +93,7 @@ export default function LandingPage() {
 
   return (
     <div className="w-full bg-bg text-fg transition-colors">
-      {/* 1. HERO SECTION: Evidence-desk spotlight + faint grid */}
+      {/* 1. HERO SECTION: Faint evidence grid on black, no light beam */}
       <section
         aria-label="Hero"
         className="relative z-20 w-full bg-black dark text-white overflow-x-clip pt-8 sm:pt-12 pb-24 sm:pb-32 px-4 sm:px-6 lg:px-8"
@@ -112,17 +111,10 @@ export default function LandingPage() {
                 "radial-gradient(ellipse 70% 65% at 50% 32%, #000 30%, transparent 100%)",
             }}
           />
-          <Spotlight
-            className="-top-64 left-0 md:-top-40 md:left-1/4"
-            fill="#dbeafe"
-          />
-          <div className="absolute inset-x-0 top-0 h-56 bg-gradient-to-b from-black/70 to-transparent" />
         </div>
         <div className="relative z-10 max-w-4xl mx-auto">
           <QueryForm isLanding={true} />
         </div>
-        {/* Soft bottom transition into next section */}
-        <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-b from-transparent to-bg pointer-events-none z-[1]" />
       </section>
 
       {/* 2. HOW IT WORKS */}

@@ -9,16 +9,16 @@ function getSystemTheme() {
 }
 
 function getStoredMode() {
-  if (typeof window === "undefined") return "system";
+  if (typeof window === "undefined") return "dark";
   try {
     const stored = localStorage.getItem(THEME_STORAGE_KEY);
-    if (stored === "light" || stored === "dark" || stored === "system") {
+    if (stored === "light" || stored === "dark") {
       return stored;
     }
   } catch {
     // ignore
   }
-  return "system";
+  return "dark";
 }
 
 export function ThemeProvider({ children }) {
