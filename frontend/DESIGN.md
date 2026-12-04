@@ -74,3 +74,4 @@ Motion is limited to three things: the hero's one-shot light sweep, the slow shi
 - 2026-12-04 · navigation: `morphic-navbar` for desktop and the mobile drawer, tuned to the cyan accent · the active link splits into its own pill and the bar can be scrubbed; logo, theme toggle, auth and history actions stay in place.
 - 2026-12-04 · default theme: dark, with a pure black page background; an explicit light choice from the toggle is still respected.
 - 2026-12-04 · typography: `Space Grotesk` display + `Geist` body · switched from the serif because the black, gridded, technical landing page reads better with a grotesque; `font-serif` is mapped to the display face so existing headings update together.
+- 2026-12-04 · surfaces: output card, history sheet and footer now sit on the page's black with borders and verdict glows for separation; only small interactive chips keep the elevated surface tone.

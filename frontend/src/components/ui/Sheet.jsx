@@ -85,7 +85,7 @@ export default function Sheet({
         aria-labelledby={title ? "sheet-title" : undefined}
         aria-describedby={description ? "sheet-description" : undefined}
         tabIndex={-1}
-        className={`relative w-full sm:max-w-md h-full bg-surface text-fg border-l border-line shadow-2xl flex flex-col outline-hidden animate-slide-in-right ${className}`}
+        className={`relative w-full sm:max-w-md h-full bg-bg text-fg border-l border-line shadow-2xl flex flex-col outline-hidden animate-slide-in-right ${className}`}
       >
         <div className="flex items-center justify-between p-4 sm:p-5 border-b border-line shrink-0">
           <div>

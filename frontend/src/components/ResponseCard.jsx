@@ -40,7 +40,7 @@ export default function ResponseCard({
     return (
       <Card
         ref={containerRef}
-        className="p-6 border border-line mt-6 bg-surface rounded-2xl shadow-xs result-card-enter"
+        className="p-6 border border-line mt-6 bg-bg rounded-2xl shadow-xs result-card-enter scroll-mt-24"
       >
         <div className="flex items-center gap-3">
           <div className="w-8 h-8 rounded-full bg-surface-2 flex items-center justify-center text-fg-muted shrink-0">
@@ -85,7 +85,7 @@ export default function ResponseCard({
     return (
       <Card
         ref={containerRef}
-        className="p-6 border border-line mt-6 bg-surface rounded-2xl shadow-xs space-y-3 result-card-enter"
+        className="p-6 border border-line mt-6 bg-bg rounded-2xl shadow-xs space-y-3 result-card-enter scroll-mt-24"
       >
         <div className="flex items-center justify-between flex-wrap gap-2">
           <h2 className="text-lg font-bold text-fg">That doesn&apos;t look like a claim</h2>
@@ -118,7 +118,7 @@ export default function ResponseCard({
     return (
       <Card
         ref={containerRef}
-        className="p-6 border border-line mt-6 bg-surface rounded-2xl shadow-xs space-y-3 result-card-enter"
+        className="p-6 border border-line mt-6 bg-bg rounded-2xl shadow-xs space-y-3 result-card-enter scroll-mt-24"
       >
         <div className="flex items-center justify-between flex-wrap gap-2">
           <h2 className="text-lg font-bold text-fg">Verification Error</h2>
@@ -243,7 +243,7 @@ export default function ResponseCard({
   return (
     <Card
       ref={containerRef}
-      className="relative overflow-hidden p-5 sm:p-7 border border-line bg-surface rounded-2xl shadow-xs mt-6 space-y-6 result-card-enter"
+      className="relative overflow-hidden p-5 sm:p-7 border border-[var(--verdict-border)] bg-bg rounded-2xl shadow-xs mt-6 space-y-6 result-card-enter scroll-mt-24"
       style={{
         "--verdict-color": config.varColor,
         "--verdict-bg": config.varBg,

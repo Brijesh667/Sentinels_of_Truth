@@ -22,7 +22,7 @@ export default function Footer() {
   };
 
   return (
-    <footer className="w-full bg-surface border-t border-line transition-colors duration-200 mt-auto">
+    <footer className="w-full bg-bg border-t border-line transition-colors duration-200 mt-auto">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
         <div className="flex flex-col md:flex-row items-center justify-between gap-4 sm:gap-6 text-center md:text-left text-sm text-fg-muted dark:text-slate-400">
           {/* Left: Honest reminder */}

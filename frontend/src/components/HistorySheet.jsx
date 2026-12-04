@@ -204,7 +204,7 @@ export default function HistorySheet({
             <button
               type="button"
               onClick={openSignIn}
-              className="px-3 py-1 bg-primary text-white font-medium rounded-lg hover:opacity-90 transition shrink-0 cursor-pointer"
+              className="px-3 py-1 bg-primary text-primary-fg font-medium rounded-lg hover:opacity-90 transition shrink-0 cursor-pointer"
             >
               Sign in
             </button>
@@ -302,7 +302,7 @@ export default function HistorySheet({
                       handleItemClick(item);
                     }
                   }}
-                  className="group relative flex items-start justify-between gap-2.5 p-3 rounded-xl border border-line bg-surface hover:bg-surface-2 transition cursor-pointer text-left min-h-[44px]"
+                  className="group relative flex items-start justify-between gap-2.5 p-3 rounded-xl border border-line bg-surface hover:border-[var(--accent)]/40 hover:bg-surface-2 transition cursor-pointer text-left min-h-[44px]"
                 >
                   <div className="flex-1 min-w-0">
                     <p className="text-xs sm:text-sm font-medium text-fg line-clamp-2 leading-snug">
