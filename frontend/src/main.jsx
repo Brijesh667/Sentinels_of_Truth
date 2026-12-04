@@ -18,7 +18,7 @@ function ClerkWithTheme({ children }) {
 
   if (!PUBLISHABLE_KEY) {
     return (
-      <div className="min-h-screen flex items-center justify-center p-6 bg-bg text-fg">
+      <div className="min-h-dvh flex items-center justify-center p-6 bg-bg text-fg">
         <div className="max-w-md p-6 rounded-2xl bg-surface border border-danger/30 text-center shadow-xl">
           <h2 className="text-xl font-bold text-danger mb-2">Clerk Configuration Error</h2>
           <p className="text-sm text-fg-muted mb-4">

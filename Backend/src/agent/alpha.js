@@ -1,31 +1,49 @@
 import { createGoogleGenerativeAI } from "@ai-sdk/google";
-import { generateText, generateObject, tool } from "ai";
+import { generateObject } from "ai";
 import { z } from "zod";
 import search from "../utils/web_search_tool.js";
-import date_time from "../utils/Date_time.js";
 
-const agentSystemInstruction = `
-You are a professional Fact Verification Agent.
+const NON_CLAIM_RESPONSE =
+  "That looks like casual chat, not a factual claim. Paste a statement, headline, or forward and I'll check the evidence. For example: “The Indian rupee is stronger than the US dollar.”";
 
-Task:
-1. Detect if user input is casual conversation or a factual claim.
+/**
+ * Only very short, obvious small-talk messages are treated as non-claims.
+ *
+ * Everything else is sent to the web-search + verification pipeline. This is
+ * deliberately fail-open: it is much better to investigate a statement that
+ * turns out to be casual than to turn away a real claim (which was happening
+ * when the model chose not to call a search tool).
+ */
+const CASUAL_ONLY_PATTERNS = [
+  /^(hi+|hello+|hey+|yo+|sup|hola|namaste|namaskar)(\s+(there|bhai|bro|friend|dost))?[\s!.,?]*$/i,
+  /^good\s*(morning|afternoon|evening|night)[\s!.,?]*$/i,
+  /^(thanks?|thank\s+you|thx|ty|much appreciated)[\s!.,?]*$/i,
+  /^(ok(ay)?|k+|cool|nice|great|awesome|got it|sure|bye|goodbye|see you)[\s!.,?]*$/i,
+  /^(how are you( doing)?|how'?s it going|what'?s up|who are you|what can you do|what is this( app| site)?|how does this work|help)[\s!.,?]*$/i,
+  /^(tell me a joke|make me laugh|say something funny)[\s!.,?]*$/i,
+];
 
-Casual examples:
-- hi
-- hello
-- how are you
-- tell me a joke
+function isCasualOnly(query) {
+  const text = String(query || "").trim();
+  if (!text || text.length > 80) return false;
+  return CASUAL_ONLY_PATTERNS.some((pattern) => pattern.test(text));
+}
 
-Rules:
-- For casual queries, do not use tools.
-- Reply that you only verify factual claims.
-- For factual claims, use tools when needed.
-- Use only retrieved evidence.
-
-`;
+/** Remove chatty wrappers so Tavily gets the actual assertion to search for. */
+function toSearchQuery(query) {
+  const cleaned = String(query || "")
+    .replace(/^\s*(bhai|bro|please|pls|hey|ok(?:ay)?)\b[,\s]+/i, "")
+    .replace(
+      /^\s*(is it true that|is this true|verify(?: this)?|fact[\s-]?check(?: this)?|check(?: this)?)\b[:\s]+/i,
+      ""
+    )
+    .replace(/\s+/g, " ")
+    .trim();
+  return cleaned || String(query || "").trim();
+}
 
 const finalSystemInstruction = `
-You are a fact verification engine.
+You are a rigorous fact verification engine.
 
 Return ONLY valid JSON:
 
@@ -40,13 +58,14 @@ Return ONLY valid JSON:
 Rules:
 - JSON only
 - No markdown
-- No explanation
-- claim must be original query
+- No explanation outside the JSON
+- claim must be the original user query
 - verification_status only "verified" or "fake"
 - confidence between 0 and 100
-- summary based only on retrieved evidence
-- sources must use URLs only
-Note: sources must contain original url link
+- summary based only on the retrieved evidence
+- sources must use URLs only, copied exactly from the allowed list
+- If the evidence is insufficient, contradictory, or unrelated, say so in the summary and keep confidence low
+Note: sources must contain original url links
 `;
 
 const verificationSchema = z.object({
@@ -101,103 +120,76 @@ function extractUrlsFromAnyShape(obj) {
   return [...new Set(urls)];
 }
 
-async function alphaDecision({ apiKey, model, query, signal, onProgress }) {
+async function alphaDecision({ query, signal, onProgress }) {
   if (signal?.aborted) {
     const err = new Error("Aborted");
     err.name = "AbortError";
     throw err;
   }
 
-  try {
-    const provider = createGoogleGenerativeAI({ apiKey });
-
-    const result = await generateText({
-      model: provider(model),
-      system: agentSystemInstruction,
-      prompt: query,
-      abortSignal: signal,
-
-      tools: {
-        search: tool({
-          description: "Search the web for fact verification.",
-          inputSchema: z.object({
-            query: z.string(),
-          }),
-          execute: async ({ query }, { abortSignal: toolSignal } = {}) => {
-            const effectiveSignal = signal || toolSignal;
-            if (effectiveSignal?.aborted) {
-              const err = new Error("Aborted");
-              err.name = "AbortError";
-              throw err;
-            }
-
-            if (onProgress) {
-              onProgress("searching");
-            }
-
-            console.log(`[${new Date().toISOString()}] search start`);
-            const searchResult = await search(query, 3, effectiveSignal);
-            console.log(`[${new Date().toISOString()}] search done`);
-
-            return searchResult;
-          },
-        }),
-
-        date_time: tool({
-          description: "Returns current local date and time.",
-          inputSchema: z.object({}),
-          execute: async () => {
-            if (signal?.aborted) {
-              const err = new Error("Aborted");
-              err.name = "AbortError";
-              throw err;
-            }
-            return await date_time();
-          },
-        }),
-      },
-
-      maxSteps: 3,
-    });
-
-    if (signal?.aborted) {
-      const err = new Error("Aborted");
-      err.name = "AbortError";
-      throw err;
-    }
-
-    if (!result.toolResults || result.toolResults.length === 0) {
-      return {
-        success: true,
-        call_function: false,
-        response:
-          result.text ||
-          "I am a fact verification agent and only verify factual claims.",
-      };
-    }
-
-    const extractedUrls = extractUrlsFromAnyShape(result.toolResults);
-
+  if (isCasualOnly(query)) {
     return {
       success: true,
-      call_function: true,
-      original_query: query,
-      response: {
-        extractedUrls,
-        toolResults: result.toolResults,
-      },
-    };
-  } catch (error) {
-    if (signal?.aborted || error.name === "AbortError") {
-      const err = new Error("Aborted");
-      err.name = "AbortError";
-      throw err;
-    }
-    return {
-      success: false,
-      error: error.message || "Alpha decision failed",
+      call_function: false,
+      is_claim: false,
+      response: NON_CLAIM_RESPONSE,
     };
   }
+
+  if (onProgress) {
+    onProgress("searching");
+  }
+
+  const primaryQuery = toSearchQuery(query);
+  console.log(`[${new Date().toISOString()}] search start`);
+
+  let searchResult = await search(primaryQuery, 4, signal);
+
+  if (
+    signal?.aborted ||
+    !searchResult?.success ||
+    !Array.isArray(searchResult.sources) ||
+    searchResult.sources.length === 0
+  ) {
+    // One fallback attempt with the untouched user text.
+    if (primaryQuery !== String(query || "").trim()) {
+      searchResult = await search(String(query || "").trim(), 4, signal);
+    }
+  }
+
+  console.log(`[${new Date().toISOString()}] search done`);
+
+  if (signal?.aborted) {
+    const err = new Error("Aborted");
+    err.name = "AbortError";
+    throw err;
+  }
+
+  if (
+    !searchResult?.success ||
+    !Array.isArray(searchResult.sources) ||
+    searchResult.sources.length === 0
+  ) {
+    return {
+      success: false,
+      is_claim: true,
+      error:
+        "I couldn't find enough live evidence to check this right now. Please try again in a moment.",
+    };
+  }
+
+  const extractedUrls = extractUrlsFromAnyShape(searchResult);
+
+  return {
+    success: true,
+    call_function: true,
+    is_claim: true,
+    original_query: query,
+    response: {
+      extractedUrls,
+      toolResults: searchResult,
+    },
+  };
 }
 
 async function finalVerifier({
@@ -231,6 +223,8 @@ async function finalVerifier({
       system: `
 ${finalSystemInstruction}
 
+Current date: ${new Date().toISOString().slice(0, 10)}
+
 STRICT RULE:
 Use ONLY these URLs in sources:
 ${JSON.stringify(response.extractedUrls)}
@@ -253,9 +247,29 @@ ${JSON.stringify(response.toolResults, null, 2)}
       throw err;
     }
 
+    // Keep only URLs that were actually present in the retrieved evidence.
+    const allowedUrls = new Map(
+      (response.extractedUrls || []).map((url) => [
+        String(url).trim().replace(/\/+$/, ""),
+        String(url).trim(),
+      ])
+    );
+
+    const data = {
+      ...result.object,
+      sources: [
+        ...new Set(
+          result.object.sources
+            .map((url) => allowedUrls.get(String(url).trim().replace(/\/+$/, "")))
+            .filter(Boolean)
+        ),
+      ],
+    };
+
     return {
       success: true,
-      data: result.object,
+      is_claim: true,
+      data,
     };
   } catch (error) {
     if (signal?.aborted || error.name === "AbortError") {
@@ -288,8 +302,6 @@ export default async function alpha(obj) {
     }
 
     const alphaResult = await alphaDecision({
-      apiKey,
-      model,
       query,
       signal,
       onProgress,

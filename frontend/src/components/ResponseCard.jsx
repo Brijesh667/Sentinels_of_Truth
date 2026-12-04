@@ -72,8 +72,8 @@ export default function ResponseCard({
   const errorText = result.response || result.error;
 
   const isNonClaim =
+    result.is_claim === false ||
     result.call_function === false ||
-    (!result.error && Boolean(result.response)) ||
     (typeof errorText === "string" &&
       (errorText.toLowerCase().includes("fact-verification agent") ||
         errorText.toLowerCase().includes("casual conversation") ||

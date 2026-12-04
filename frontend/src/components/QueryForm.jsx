@@ -9,6 +9,8 @@ import HistorySheet from "./HistorySheet";
 import ThoughtLine from "./reactbits/ThoughtLine";
 import Button from "./ui/Button";
 import Card, { GlowCard } from "./ui/Card";
+import ClaimTextarea from "./ui/comp-73";
+import { ShineBorder } from "./ui/shine-border";
 import { ShimmerButton } from "@/registry/magic-ui/shimmer-button";
 import { Button as MovingBorderButton } from "@/registry/aceternity-ui/moving-border";
 import ButtonBackgroundShine from "@/registry/ui-layouts/btn-bg-shine";
@@ -480,7 +482,7 @@ export default function QueryForm({
           errorData?.error || "We couldn't reach the verification service. Please try again.";
 
         setResult({
-          response: errorMessage,
+          error: errorMessage,
           code: errorData?.code,
           query: textToSubmit,
         });
@@ -617,101 +619,107 @@ export default function QueryForm({
       <GlowCard
         tiltMax={0}
         hoverScale={1}
-        className="relative z-10 suggestion-container bg-surface border border-line rounded-2xl p-4 sm:p-5 shadow-xs input-box-glow focus-within:ring-0 focus-within:outline-none"
+        className="relative z-10 suggestion-container bg-surface border border-line rounded-2xl shadow-xs input-box-glow overflow-hidden"
       >
-        <label htmlFor="claim-input" className="sr-only">
-          Claim or statement to verify
-        </label>
-        <textarea
+        <ShineBorder
+          borderWidth={1.5}
+          duration={12}
+          shineColor={["#0369a1", "#7df9ff", "#38bdf8"]}
+          className="opacity-80"
+        />
+
+        <ClaimTextarea
           id="claim-input"
           ref={textareaRef}
+          label="Claim to fact-check"
           value={query}
           onChange={handleInputChange}
           onKeyDown={handleKeyDown}
-          placeholder="Type or paste something you want to verify..."
+          placeholder="Type or paste a claim, headline, or forward..."
           rows={3}
           maxLength={300}
-          className="w-full bg-transparent text-fg outline-none focus:outline-none focus:ring-0 focus-visible:outline-none text-base sm:text-lg placeholder:text-fg-muted/90 dark:placeholder:text-slate-400 caret-[var(--accent)] resize-none leading-relaxed"
+          className="border-0 bg-transparent shadow-none focus-within:ring-0"
+          textareaClassName="min-h-[96px] scrollbar-thin"
           style={{ fontSize: "16px", minHeight: "96px" }}
-        />
-
-        {/* Input Footer: shortcut hint, counter & buttons */}
-        <div className="flex items-center justify-between pt-3 mt-2 border-t border-line/60 text-xs gap-3 flex-wrap">
-          <div className="flex items-center gap-3">
-            <span className="text-fg-muted hidden sm:inline">
-              Ctrl + Enter to check
-            </span>
-            <div
-              className={
-                query.length >= 300
-                  ? "text-danger font-semibold"
-                  : query.length >= 270
-                  ? "text-warning font-medium"
-                  : "text-fg-muted"
-              }
-              aria-live="polite"
-            >
-              {query.length}/300
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2">
-            {loading ? (
-              <ButtonBackgroundShine
-                onClick={handleStop}
-                className="min-h-[40px] px-4 font-semibold text-xs sm:text-sm gap-1.5"
-              >
-                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                  <rect x="6" y="6" width="12" height="12" rx="2" />
-                </svg>
-                <span>Stop</span>
-              </ButtonBackgroundShine>
-            ) : cooldown > 0 ? (
-              <MovingBorderButton
-                duration={2500}
-                borderRadius="0.75rem"
-                containerClassName="h-10 min-w-[110px]"
-                borderClassName="bg-[radial-gradient(#f59e0b_40%,transparent_60%)]"
-                className="text-xs sm:text-sm font-semibold text-warning bg-surface-2 dark:bg-slate-900 border-warning/40 px-3 cursor-pointer"
-                onClick={() => navigate("/about#usage-limits")}
-                title="Cooldown active. Click to view Usage Limits & Rate Limiting"
-                aria-label={`Please wait ${cooldown} seconds. Click to view Usage Limits & Rate Limiting.`}
-              >
-                <span>Wait {cooldown}s</span>
-              </MovingBorderButton>
-            ) : isDailyLimitReached ? (
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => navigate("/about#usage-limits")}
-                className="inline-flex items-center px-4 py-2 rounded-xl bg-surface-2 border border-line text-xs font-semibold text-danger min-h-[40px] hover:border-danger/40 cursor-pointer transition-colors"
-                title="Daily limit reached. Click to view Usage Limits & Rate Limiting"
-              >
-                <span>Daily limit reached</span>
-              </Button>
-            ) : (
-              <ShimmerButton
-                onClick={handleVerifyClick}
-                className="h-10 min-h-[40px] text-xs sm:text-sm font-semibold"
-              >
-                <span className="flex items-center gap-2">
-                  <span>{isLanding ? "Check it" : "Verify"}</span>
-                  <div className="relative h-4 w-4 overflow-hidden flex items-center justify-center">
-                    <svg
-                      className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.5"
-                    >
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
-                    </svg>
-                  </div>
+          footer={
+            <div className="mx-4 flex flex-wrap items-center justify-between gap-3 border-t border-line/60 pb-3.5 pt-3 text-xs sm:mx-5 sm:pb-4">
+              <div className="flex items-center gap-3">
+                <span className="hidden text-fg-muted sm:inline">
+                  Ctrl + Enter to check
                 </span>
-              </ShimmerButton>
-            )}
-          </div>
-        </div>
+                <div
+                  className={
+                    query.length >= 300
+                      ? "font-semibold text-danger"
+                      : query.length >= 270
+                      ? "font-medium text-warning"
+                      : "text-fg-muted"
+                  }
+                  aria-live="polite"
+                >
+                  {query.length}/300
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2">
+                {loading ? (
+                  <ButtonBackgroundShine
+                    onClick={handleStop}
+                    className="min-h-[40px] px-4 font-semibold text-xs sm:text-sm gap-1.5"
+                  >
+                    <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                      <rect x="6" y="6" width="12" height="12" rx="2" />
+                    </svg>
+                    <span>Stop</span>
+                  </ButtonBackgroundShine>
+                ) : cooldown > 0 ? (
+                  <MovingBorderButton
+                    duration={2500}
+                    borderRadius="0.75rem"
+                    containerClassName="h-10 min-w-[110px]"
+                    borderClassName="bg-[radial-gradient(#f59e0b_40%,transparent_60%)]"
+                    className="text-xs sm:text-sm font-semibold text-warning bg-surface-2 dark:bg-slate-900 border-warning/40 px-3 cursor-pointer"
+                    onClick={() => navigate("/about#usage-limits")}
+                    title="Cooldown active. Click to view Usage Limits & Rate Limiting"
+                    aria-label={`Please wait ${cooldown} seconds. Click to view Usage Limits & Rate Limiting.`}
+                  >
+                    <span>Wait {cooldown}s</span>
+                  </MovingBorderButton>
+                ) : isDailyLimitReached ? (
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => navigate("/about#usage-limits")}
+                    className="inline-flex items-center px-4 py-2 rounded-xl bg-surface-2 border border-line text-xs font-semibold text-danger min-h-[40px] hover:border-danger/40 cursor-pointer transition-colors"
+                    title="Daily limit reached. Click to view Usage Limits & Rate Limiting"
+                  >
+                    <span>Daily limit reached</span>
+                  </Button>
+                ) : (
+                  <ShimmerButton
+                    onClick={handleVerifyClick}
+                    className="h-10 min-h-[40px] text-xs sm:text-sm font-semibold"
+                  >
+                    <span className="flex items-center gap-2">
+                      <span>{isLanding ? "Check it" : "Verify"}</span>
+                      <div className="relative h-4 w-4 overflow-hidden flex items-center justify-center">
+                        <svg
+                          className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2.5"
+                        >
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                        </svg>
+                      </div>
+                    </span>
+                  </ShimmerButton>
+                )}
+              </div>
+            </div>
+          }
+        />
 
         {/* Suggestion Dropdown */}
         {!loading && showSuggestions && suggestions.length > 0 && (

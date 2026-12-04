@@ -146,6 +146,19 @@
   --color-warning-fg: var(--color-warning-fg);
   --color-ring: var(--color-ring);
   --shadow-soft: var(--shadow-soft);
+  --animate-shine: shine var(--duration, 14s) infinite linear;
+}
+
+@keyframes shine {
+  0% {
+    background-position: 0% 0%;
+  }
+  50% {
+    background-position: 100% 100%;
+  }
+  100% {
+    background-position: 0% 0%;
+  }
 }
 
 html {

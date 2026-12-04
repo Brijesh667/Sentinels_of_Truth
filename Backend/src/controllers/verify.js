@@ -295,7 +295,16 @@ export const verifyAlphaStream = async (req, res) => {
 
     console.log(`[${now()}] alpha success`);
     totalRequests++;
-    totalFreshMs += took_ms;
+
+    const isNonClaim =
+      alpha_response.is_claim === false || alpha_response.call_function === false;
+
+    // Do not spend a daily/guest check on small talk.
+    if (isNonClaim) {
+      req.refundQuota?.();
+    } else {
+      totalFreshMs += took_ms;
+    }
 
     const guestHeader = req.headers["x-guest-id"];
     const validGuestId = isValidGuestId(guestHeader) ? guestHeader.trim() : null;
@@ -318,15 +327,17 @@ export const verifyAlphaStream = async (req, res) => {
     if (!res.writableEnded) res.end();
 
     // 3. Record history for authenticated user or guest
-    if (req.user?.id) {
-      saveHistoryQuietly(req.user.id, resultPayload);
-    } else if (validGuestId) {
-      saveGuestResultQuietly(validGuestId, resultPayload);
-    }
+    if (!isNonClaim) {
+      if (req.user?.id) {
+        saveHistoryQuietly(req.user.id, resultPayload);
+      } else if (validGuestId) {
+        saveGuestResultQuietly(validGuestId, resultPayload);
+      }
 
-    // 4. Server-side beta save
-    if (!signal.aborted && alpha_response?.data) {
-      runServerBeta(alpha_response);
+      // 4. Server-side beta save
+      if (!signal.aborted && alpha_response?.data) {
+        runServerBeta(alpha_response);
+      }
     }
   } catch (error) {
     cleanup();

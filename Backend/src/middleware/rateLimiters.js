@@ -175,6 +175,9 @@ export async function verifyQuota(req, res, next) {
     const prevCount = updated.count - 1;
     const prevLastAt = record.lastAt;
     req.refundQuota = async () => {
+      if (!isUser) {
+        req.guestRemaining = Math.max(0, limit - prevCount);
+      }
       try {
         if (getIsMongoConnected()) {
           await Usage.updateOne(
@@ -189,9 +192,6 @@ export async function verifyQuota(req, res, next) {
         }
       } catch (err) {
         console.warn("Failed to refund quota in Mongo:", err.message);
-      }
-      if (!isUser) {
-        req.guestRemaining = Math.max(0, limit - prevCount);
       }
     };
 

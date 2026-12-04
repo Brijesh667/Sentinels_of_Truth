@@ -55,7 +55,7 @@ export default function Layout() {
   }, [isLoaded, isSignedIn, showToast]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-bg text-fg transition-colors duration-200">
+    <div className="min-h-dvh flex flex-col bg-bg text-fg transition-colors duration-200">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:bg-primary focus:text-primary-fg focus:rounded-xl focus:shadow-lg focus:outline-hidden"
