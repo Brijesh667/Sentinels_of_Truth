@@ -7,7 +7,7 @@ import { ThemeProvider, useTheme } from "./theme/ThemeProvider.jsx";
 import { ToastProvider } from "./context/ToastContext.jsx";
 import { AuthBridge } from "./utils/authToken.js";
 import "@fontsource-variable/geist";
-import "@fontsource-variable/fraunces";
+import "@fontsource-variable/space-grotesk";
 import "./index.css";
 import App from "./App.jsx";
 

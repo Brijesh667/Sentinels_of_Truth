@@ -12,11 +12,11 @@ colors:
   border: "#e7e4dd"
 typography:
   display:
-    fontFamily: Fraunces Variable
+    fontFamily: Space Grotesk Variable
     fontSize: 60px
     fontWeight: 700
-    lineHeight: 1.15
-    letterSpacing: -0.02em
+    lineHeight: 1.1
+    letterSpacing: -0.03em
   body:
     fontFamily: Geist Variable
     fontSize: 16px
@@ -73,4 +73,4 @@ Motion is limited to three things: the hero's one-shot light sweep, the slow shi
 - 2026-12-04 · claim input: simplified `comp-73` inset-label textarea · removed the animated shine border and the extra card chrome so the field is shorter, narrower, and reads as one quiet box; the character count moved into the label row.
 - 2026-12-04 · navigation: `morphic-navbar` for desktop and the mobile drawer, tuned to the cyan accent · the active link splits into its own pill and the bar can be scrubbed; logo, theme toggle, auth and history actions stay in place.
 - 2026-12-04 · default theme: dark, with a pure black page background; an explicit light choice from the toggle is still respected.
-- 2026-12-04 · typography: `Fraunces` display + `Geist` body · `font-serif` was pointing at default Georgia while Newsreader sat unused; a real editorial serif and a sharper UI sans fix the flat headline.
+- 2026-12-04 · typography: `Space Grotesk` display + `Geist` body · switched from the serif because the black, gridded, technical landing page reads better with a grotesque; `font-serif` is mapped to the display face so existing headings update together.

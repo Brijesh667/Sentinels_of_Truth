@@ -573,7 +573,7 @@ export default function QueryForm({
       {isLanding ? (
         <div className="max-w-3xl mx-auto pb-2 relative">
           <div className="text-center space-y-3">
-            <h1 className="hero-headline-entrance font-serif font-bold text-3xl sm:text-5xl md:text-6xl tracking-tight leading-[1.15] min-h-[2.5rem] sm:min-h-[3.75rem] md:min-h-[4.5rem] bg-gradient-to-b from-slate-100 via-white to-slate-400 bg-clip-text text-transparent drop-shadow-sm">
+            <h1 className="hero-headline-entrance font-serif font-semibold text-3xl sm:text-5xl md:text-6xl tracking-[-0.04em] leading-[1.08] min-h-[2.5rem] sm:min-h-[3.75rem] md:min-h-[4.5rem] bg-gradient-to-b from-slate-100 via-white to-slate-400 bg-clip-text text-transparent drop-shadow-sm">
               {title || "Is it true? Check before you share"}
             </h1>
             <TypewriterSubtext

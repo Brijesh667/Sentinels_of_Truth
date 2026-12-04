@@ -4,7 +4,7 @@
 
 :root {
   --font-sans: "Geist Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-display: "Fraunces Variable", Georgia, Cambria, "Times New Roman", Times, serif;
+  --font-display: "Space Grotesk Variable", "Geist Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 
   /* Accent Color (Light Mode: Deep Blue) */
   --accent: #0369a1;
