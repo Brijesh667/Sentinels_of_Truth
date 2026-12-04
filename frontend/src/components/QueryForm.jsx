@@ -455,8 +455,19 @@ export default function QueryForm({
         setIsSlowColdStart(false);
         setStage("");
 
-        // Start 20-second countdown (or retryAfter if sent)
-        setCooldown(errorData?.retryAfter || errorData?.retryAfterSeconds || 20);
+        const rawError = String(errorData?.error || "").trim();
+        const isNetworkError =
+          status === 0 ||
+          status >= 500 ||
+          /failed to fetch|networkerror|network error|load failed/i.test(rawError);
+
+        // A cold backend should be retryable immediately; real rate limits keep
+        // their retry window.
+        setCooldown(
+          isNetworkError
+            ? 0
+            : errorData?.retryAfter || errorData?.retryAfterSeconds || 20
+        );
 
         if (errorData?.code === "LOGIN_REQUIRED") {
           openSignIn();
@@ -477,11 +488,6 @@ export default function QueryForm({
           return;
         }
 
-        const rawError = String(errorData?.error || "").trim();
-        const isNetworkError =
-          status === 0 ||
-          status >= 500 ||
-          /failed to fetch|networkerror|network error|load failed/i.test(rawError);
         const errorMessage = isNetworkError
           ? "We couldn't reach the verification service. It may be starting up — please try again in a few seconds."
           : rawError || "We couldn't reach the verification service. Please try again.";
@@ -490,6 +496,7 @@ export default function QueryForm({
           error: errorMessage,
           code: errorData?.code,
           query: textToSubmit,
+          isServiceError: isNetworkError,
         });
       },
     });

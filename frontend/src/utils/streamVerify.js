@@ -3,6 +3,11 @@ import { getStoredGuestId } from "./guestId.js";
 import { BACKEND_URL } from "../config/backend.js";
 
 const RETRYABLE_STATUS = new Set([502, 503, 504]);
+/**
+ * Free backends can take a while to wake up after a deploy or idle spin-down.
+ * Keep retrying for roughly 26 seconds before giving up.
+ */
+const RETRY_DELAYS_MS = [2000, 4000, 8000, 12000];
 
 function wait(ms, signal) {
   return new Promise((resolve, reject) => {
@@ -32,14 +37,14 @@ function wait(ms, signal) {
  * before surfacing the error to the user.
  */
 async function fetchWithRetry(url, options, signal) {
-  const maxAttempts = 3;
+  const maxAttempts = RETRY_DELAYS_MS.length + 1;
   let lastError;
 
   for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
     try {
       const response = await fetch(url, options);
       if (RETRYABLE_STATUS.has(response.status) && attempt < maxAttempts - 1) {
-        await wait(1200 * (attempt + 1), signal);
+        await wait(RETRY_DELAYS_MS[attempt], signal);
         continue;
       }
       return response;
@@ -49,7 +54,7 @@ async function fetchWithRetry(url, options, signal) {
       }
       lastError = error;
       if (attempt < maxAttempts - 1) {
-        await wait(1200 * (attempt + 1), signal);
+        await wait(RETRY_DELAYS_MS[attempt], signal);
         continue;
       }
       throw error;

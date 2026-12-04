@@ -114,13 +114,26 @@ export default function ResponseCard({
 
   // Genuine Error state
   if (errorText && !result.data) {
+    const retryQuery = (currentQuery || result.query || "").trim();
+    const handleRetry = () => {
+      if (onReverify && retryQuery) {
+        onReverify(retryQuery);
+        return;
+      }
+      onCheckAnother?.();
+    };
+
     return (
       <div
         ref={containerRef}
         className="p-6 border border-line mt-6 bg-bg rounded-2xl shadow-xs space-y-3 result-card-enter scroll-mt-24"
       >
         <div className="flex items-center justify-between flex-wrap gap-2">
-          <h2 className="text-lg font-bold text-fg">Verification Error</h2>
+          <h2 className="text-lg font-bold text-fg">
+            {result.isServiceError
+              ? "Verification service unavailable"
+              : "Verification Error"}
+          </h2>
           {result.took_ms != null && (
             <Badge variant="neutral" size="sm">
               {formatTookMs(result.took_ms)}
@@ -130,15 +143,15 @@ export default function ResponseCard({
         <p className="text-fg-muted text-sm leading-relaxed">
           {errorText}
         </p>
-        {onCheckAnother && (
+        {(retryQuery || onCheckAnother) && (
           <div className="pt-2">
             <Button
               variant="secondary"
               size="sm"
-              onClick={onCheckAnother}
+              onClick={handleRetry}
               className="min-h-[40px]"
             >
-              Try again
+              {retryQuery ? "Try again" : "Check another claim"}
             </Button>
           </div>
         )}
