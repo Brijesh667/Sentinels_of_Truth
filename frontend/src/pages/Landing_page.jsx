@@ -96,7 +96,7 @@ export default function LandingPage() {
       {/* 1. HERO SECTION: Faint evidence grid on black, no light beam */}
       <section
         aria-label="Hero"
-        className="relative z-20 w-full bg-black dark text-white overflow-x-clip pt-8 sm:pt-12 pb-24 sm:pb-32 px-4 sm:px-6 lg:px-8"
+        className="relative z-20 w-full bg-black dark text-white overflow-x-clip pt-8 sm:pt-12 pb-16 sm:pb-20 px-4 sm:px-6 lg:px-8"
       >
         <div className="absolute inset-0 pointer-events-none overflow-hidden z-0" aria-hidden="true">
           <div

@@ -70,7 +70,7 @@ Motion is limited to three things: the hero's one-shot light sweep, the slow shi
 ## Decisions
 
 - 2026-12-04 · hero background: faint tokenised grid on pure black · the light beam was removed because the landing page should read as one black evidence plane.
-- 2026-12-04 · claim input: `comp-73` inset-label textarea inside the existing `GlowCard`, wrapped by `shine-border` · gives the field a clear label and a slow cyan edge without touching the buttons.
+- 2026-12-04 · claim input: simplified `comp-73` inset-label textarea · removed the animated shine border and the extra card chrome so the field is shorter, narrower, and reads as one quiet box; the character count moved into the label row.
 - 2026-12-04 · navigation: `morphic-navbar` for desktop and the mobile drawer, tuned to the cyan accent · the active link splits into its own pill and the bar can be scrubbed; logo, theme toggle, auth and history actions stay in place.
 - 2026-12-04 · default theme: dark, with a pure black page background; an explicit light choice from the toggle is still respected.
 - 2026-12-04 · typography: `Fraunces` display + `Geist` body · `font-serif` was pointing at default Georgia while Newsreader sat unused; a real editorial serif and a sharper UI sans fix the flat headline.

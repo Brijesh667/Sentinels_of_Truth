@@ -8,9 +8,8 @@ import ResponseCard from "./ResponseCard";
 import HistorySheet from "./HistorySheet";
 import ThoughtLine from "./reactbits/ThoughtLine";
 import Button from "./ui/Button";
-import Card, { GlowCard } from "./ui/Card";
+import Card from "./ui/Card";
 import ClaimTextarea from "./ui/comp-73";
-import { ShineBorder } from "./ui/shine-border";
 import { ShimmerButton } from "@/registry/magic-ui/shimmer-button";
 import { Button as MovingBorderButton } from "@/registry/aceternity-ui/moving-border";
 import ButtonBackgroundShine from "@/registry/ui-layouts/btn-bg-shine";
@@ -616,49 +615,40 @@ export default function QueryForm({
       )}
 
       {/* 2. Input Box */}
-      <GlowCard
-        tiltMax={0}
-        hoverScale={1}
-        className="relative z-10 suggestion-container bg-surface border border-line rounded-2xl shadow-xs input-box-glow overflow-hidden"
-      >
-        <ShineBorder
-          borderWidth={1.5}
-          duration={12}
-          shineColor={["#0369a1", "#7df9ff", "#38bdf8"]}
-          className="opacity-80"
-        />
-
+      <div className="relative z-10 suggestion-container max-w-2xl mx-auto">
         <ClaimTextarea
           id="claim-input"
           ref={textareaRef}
           label="Claim to fact-check"
+          labelRight={
+            <span
+              className={
+                query.length >= 300
+                  ? "font-semibold tabular-nums tracking-normal normal-case text-danger"
+                  : query.length >= 270
+                  ? "font-medium tabular-nums tracking-normal normal-case text-warning"
+                  : "font-medium tabular-nums tracking-normal normal-case text-fg-muted"
+              }
+              aria-live="polite"
+            >
+              {query.length}/300
+            </span>
+          }
           value={query}
           onChange={handleInputChange}
           onKeyDown={handleKeyDown}
           placeholder="Type or paste a claim, headline, or forward..."
-          rows={3}
+          rows={2}
           maxLength={300}
-          className="border-0 bg-transparent shadow-none focus-within:ring-0"
-          textareaClassName="min-h-[96px] scrollbar-thin"
-          style={{ fontSize: "16px", minHeight: "96px" }}
+          className="border border-line bg-surface shadow-[0_24px_70px_-38px_rgba(0,0,0,0.9)] transition-colors duration-200 focus-within:border-[var(--accent)]/60 focus-within:ring-2 focus-within:ring-[var(--accent)]/10"
+          textareaClassName="min-h-[72px] scrollbar-thin"
+          style={{ fontSize: "16px", minHeight: "72px" }}
           footer={
-            <div className="mx-4 flex flex-wrap items-center justify-between gap-3 border-t border-line/60 pb-3.5 pt-3 text-xs sm:mx-5 sm:pb-4">
+            <div className="mx-4 flex flex-wrap items-center justify-between gap-3 pb-3.5 pt-2 text-xs sm:mx-5 sm:pb-4">
               <div className="flex items-center gap-3">
                 <span className="hidden text-fg-muted sm:inline">
                   Ctrl + Enter to check
                 </span>
-                <div
-                  className={
-                    query.length >= 300
-                      ? "font-semibold text-danger"
-                      : query.length >= 270
-                      ? "font-medium text-warning"
-                      : "text-fg-muted"
-                  }
-                  aria-live="polite"
-                >
-                  {query.length}/300
-                </div>
               </div>
 
               <div className="flex items-center gap-2">
@@ -730,7 +720,7 @@ export default function QueryForm({
             visible={showSuggestions}
           />
         )}
-      </GlowCard>
+      </div>
 
       {/* 3. Real-Time Verification Progress (Claim & ThoughtLine) */}
       {loading && !result && (

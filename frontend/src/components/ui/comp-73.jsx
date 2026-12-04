@@ -9,6 +9,7 @@ const Component = forwardRef(function InsetLabelTextarea(
   {
     id: idProp,
     label = "Textarea with inset label",
+    labelRight,
     className,
     labelClassName,
     textareaClassName,
@@ -29,12 +30,13 @@ const Component = forwardRef(function InsetLabelTextarea(
     >
       <label
         className={cn(
-          "block px-4 pt-3.5 font-semibold text-[11px] uppercase tracking-[0.14em] text-fg-muted sm:px-5",
+          "flex items-center justify-between gap-3 px-4 pt-3.5 font-semibold text-[11px] uppercase tracking-[0.14em] text-fg-muted sm:px-5",
           labelClassName
         )}
         htmlFor={id}
       >
-        {label}
+        <span>{label}</span>
+        {labelRight ? <span className="shrink-0">{labelRight}</span> : null}
       </label>
       <textarea
         ref={ref}
