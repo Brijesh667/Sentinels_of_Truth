@@ -21,8 +21,17 @@ app.set("trust proxy", 1);
 
 app.use(helmet());
 
+const frontendUrls = [process.env.FRONTEND_URL, process.env.FRONTEND_URLS]
+  .filter(Boolean)
+  .flatMap((value) => String(value).split(","))
+  .map((value) => value.trim())
+  .filter(Boolean);
+
 const explicitAllowedOrigins = [
-  process.env.FRONTEND_URL,
+  ...frontendUrls,
+  // Production custom domain (Vercel + custom domain both stay usable).
+  "https://sentinels.brijeshkumar.xyz",
+  "https://www.sentinels.brijeshkumar.xyz",
   "http://localhost:5173",
   "http://localhost:3000",
   "http://127.0.0.1:5173",
@@ -37,6 +46,7 @@ app.use(
       if (
         explicitAllowedOrigins.includes(origin) ||
         origin.endsWith(".vercel.app") ||
+        /^https:\/\/([a-z0-9-]+\.)*brijeshkumar\.xyz$/.test(origin) ||
         /^http:\/\/localhost:\d+$/.test(origin) ||
         /^http:\/\/127\.0\.0\.1:\d+$/.test(origin)
       ) {
