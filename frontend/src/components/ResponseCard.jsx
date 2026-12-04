@@ -1,5 +1,4 @@
 import { useState, useEffect, useRef } from "react";
-import Card from "./ui/Card";
 import Badge from "./ui/Badge";
 import Button from "./ui/Button";
 import VerdictBadge from "./ui/VerdictBadge";
@@ -38,7 +37,7 @@ export default function ResponseCard({
 
   if (isStopped) {
     return (
-      <Card
+      <div
         ref={containerRef}
         className="p-6 border border-line mt-6 bg-bg rounded-2xl shadow-xs result-card-enter scroll-mt-24"
       >
@@ -55,7 +54,7 @@ export default function ResponseCard({
             </p>
           </div>
         </div>
-      </Card>
+      </div>
     );
   }
 
@@ -83,7 +82,7 @@ export default function ResponseCard({
   // Non-claim / casual conversation response
   if (isNonClaim && !result.data) {
     return (
-      <Card
+      <div
         ref={containerRef}
         className="p-6 border border-line mt-6 bg-bg rounded-2xl shadow-xs space-y-3 result-card-enter scroll-mt-24"
       >
@@ -109,14 +108,14 @@ export default function ResponseCard({
             </button>
           </div>
         )}
-      </Card>
+      </div>
     );
   }
 
   // Genuine Error state
   if (errorText && !result.data) {
     return (
-      <Card
+      <div
         ref={containerRef}
         className="p-6 border border-line mt-6 bg-bg rounded-2xl shadow-xs space-y-3 result-card-enter scroll-mt-24"
       >
@@ -143,7 +142,7 @@ export default function ResponseCard({
             </Button>
           </div>
         )}
-      </Card>
+      </div>
     );
   }
 
@@ -241,7 +240,7 @@ export default function ResponseCard({
   };
 
   return (
-    <Card
+    <div
       ref={containerRef}
       className="relative overflow-hidden p-5 sm:p-7 border border-[var(--verdict-border)] bg-bg rounded-2xl shadow-xs mt-6 space-y-6 result-card-enter scroll-mt-24"
       style={{
@@ -444,6 +443,6 @@ export default function ResponseCard({
           </button>
         )}
       </div>
-    </Card>
+    </div>
   );
 }
