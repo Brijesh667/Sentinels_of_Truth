@@ -1,8 +1,63 @@
 import { getAuthToken } from "./authToken.js";
 import { getStoredGuestId } from "./guestId.js";
+import { BACKEND_URL } from "../config/backend.js";
 
-const RAW_URL = import.meta.env.VITE_BACKEND_URL || "http://localhost:5000";
-const BACKEND_URL = RAW_URL.replace(/\/+$/, "");
+const RETRYABLE_STATUS = new Set([502, 503, 504]);
+
+function wait(ms, signal) {
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) {
+      const error = new Error("Aborted");
+      error.name = "AbortError";
+      reject(error);
+      return;
+    }
+    const timer = setTimeout(() => {
+      signal?.removeEventListener?.("abort", onAbort);
+      resolve();
+    }, ms);
+    const onAbort = () => {
+      clearTimeout(timer);
+      const error = new Error("Aborted");
+      error.name = "AbortError";
+      reject(error);
+    };
+    signal?.addEventListener?.("abort", onAbort, { once: true });
+  });
+}
+
+/**
+ * The backend sleeps on free infrastructure. A cold start can briefly answer
+ * 502/503/504 or fail at the network layer, so give it a few short retries
+ * before surfacing the error to the user.
+ */
+async function fetchWithRetry(url, options, signal) {
+  const maxAttempts = 3;
+  let lastError;
+
+  for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+    try {
+      const response = await fetch(url, options);
+      if (RETRYABLE_STATUS.has(response.status) && attempt < maxAttempts - 1) {
+        await wait(1200 * (attempt + 1), signal);
+        continue;
+      }
+      return response;
+    } catch (error) {
+      if (error.name === "AbortError" || signal?.aborted) {
+        throw error;
+      }
+      lastError = error;
+      if (attempt < maxAttempts - 1) {
+        await wait(1200 * (attempt + 1), signal);
+        continue;
+      }
+      throw error;
+    }
+  }
+
+  throw lastError || new Error("Failed to fetch");
+}
 
 export async function streamVerify({
   query,
@@ -30,7 +85,7 @@ export async function streamVerify({
       }
     }
 
-    const response = await fetch(`${BACKEND_URL}/get/validate-stream`, {
+    const response = await fetchWithRetry(`${BACKEND_URL}/get/validate-stream`, {
       method: "POST",
       headers,
       body: JSON.stringify({ query, skipCache }),

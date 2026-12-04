@@ -1,12 +1,10 @@
 import { useEffect, useState, useCallback } from "react";
 import { useAppAuth } from "../auth/useAppAuth";
 import { getStoredGuestId } from "../utils/guestId.js";
+import { BACKEND_URL } from "../config/backend.js";
 import Sheet from "./ui/Sheet";
 import Button from "./ui/Button";
 import VerdictBadge from "./ui/VerdictBadge";
-
-const RAW_URL = import.meta.env.VITE_BACKEND_URL || "http://localhost:5000";
-const BACKEND_URL = RAW_URL.replace(/\/+$/, "");
 
 function getRelativeTimeString(dateStr) {
   if (!dateStr) return "";

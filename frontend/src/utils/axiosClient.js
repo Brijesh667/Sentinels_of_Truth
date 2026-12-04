@@ -1,9 +1,7 @@
 import axios from "axios";
 import { getAuthToken } from "./authToken.js";
 import { getStoredGuestId } from "./guestId.js";
-
-const RAW_URL = import.meta.env.VITE_BACKEND_URL || "http://localhost:5000";
-const BACKEND_URL = RAW_URL.replace(/\/+$/, "");
+import { BACKEND_URL } from "../config/backend.js";
 
 const axiosClient = axios.create({
   baseURL: BACKEND_URL,

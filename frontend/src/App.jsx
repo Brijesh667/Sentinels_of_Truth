@@ -6,6 +6,7 @@ import NotFoundPage from "./pages/NotFound_page";
 import axios from "axios";
 import { useEffect } from "react";
 import { useAppAuth } from "./auth/useAppAuth";
+import { BACKEND_URL } from "./config/backend.js";
 
 const About = React.lazy(() => import("./pages/About_page"));
 const Privacy = React.lazy(() => import("./pages/Privacy_page"));
@@ -19,7 +20,7 @@ function App() {
   const location = useLocation();
 
   useEffect(() => {
-    axios.get(`${import.meta.env.VITE_BACKEND_URL}/health`).catch(() => {});
+    axios.get(`${BACKEND_URL}/health`).catch(() => {});
   }, []);
 
   // When logged in, default reload should land on top "Home"

@@ -6,9 +6,7 @@ import Footer from "./Footer";
 import { useAppAuth } from "../auth/useAppAuth";
 import { getStoredGuestIdOnly, clearStoredGuestId } from "../utils/guestId";
 import { getAuthToken } from "../utils/authToken";
-
-const RAW_URL = import.meta.env.VITE_BACKEND_URL || "http://localhost:5000";
-const BACKEND_URL = RAW_URL.replace(/\/+$/, "");
+import { BACKEND_URL } from "../config/backend.js";
 
 export default function Layout() {
   const { isLoaded, isSignedIn, showToast } = useAppAuth();

@@ -477,8 +477,14 @@ export default function QueryForm({
           return;
         }
 
-        const errorMessage =
-          errorData?.error || "We couldn't reach the verification service. Please try again.";
+        const rawError = String(errorData?.error || "").trim();
+        const isNetworkError =
+          status === 0 ||
+          status >= 500 ||
+          /failed to fetch|networkerror|network error|load failed/i.test(rawError);
+        const errorMessage = isNetworkError
+          ? "We couldn't reach the verification service. It may be starting up — please try again in a few seconds."
+          : rawError || "We couldn't reach the verification service. Please try again.";
 
         setResult({
           error: errorMessage,
@@ -619,21 +625,7 @@ export default function QueryForm({
         <ClaimTextarea
           id="claim-input"
           ref={textareaRef}
-          label="Claim to fact-check"
-          labelRight={
-            <span
-              className={
-                query.length >= 300
-                  ? "font-semibold tabular-nums tracking-normal normal-case text-danger"
-                  : query.length >= 270
-                  ? "font-medium tabular-nums tracking-normal normal-case text-warning"
-                  : "font-medium tabular-nums tracking-normal normal-case text-fg-muted"
-              }
-              aria-live="polite"
-            >
-              {query.length}/300
-            </span>
-          }
+          aria-label="Claim or statement to verify"
           value={query}
           onChange={handleInputChange}
           onKeyDown={handleKeyDown}
@@ -641,7 +633,7 @@ export default function QueryForm({
           rows={2}
           maxLength={300}
           className="border border-line bg-surface shadow-[0_24px_70px_-38px_rgba(0,0,0,0.9)] transition-colors duration-200 focus-within:border-[var(--accent)]/60 focus-within:ring-2 focus-within:ring-[var(--accent)]/10"
-          textareaClassName="min-h-[72px] scrollbar-thin"
+          textareaClassName="min-h-[72px] scrollbar-thin pt-4"
           style={{ fontSize: "16px", minHeight: "72px" }}
           footer={
             <div className="mx-4 flex flex-wrap items-center justify-between gap-3 pb-3.5 pt-2 text-xs sm:mx-5 sm:pb-4">
@@ -649,6 +641,18 @@ export default function QueryForm({
                 <span className="hidden text-fg-muted sm:inline">
                   Ctrl + Enter to check
                 </span>
+                <div
+                  className={
+                    query.length >= 300
+                      ? "font-semibold text-danger"
+                      : query.length >= 270
+                      ? "font-medium text-warning"
+                      : "text-fg-muted"
+                  }
+                  aria-live="polite"
+                >
+                  {query.length}/300
+                </div>
               </div>
 
               <div className="flex items-center gap-2">
